@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TaxiPulse dashboard</title>
+<meta name="claude:search" content="A dashboard of one month of New York City yellow taxi trips. It shows a weekday by hour heatmap of pickups and earnings, the ten busiest pickup zones, and a table of the best zones for a driver in each part of the day, with a switch to include or exclude airports. Blue and orange charts on a light or dark page. Also known as a taxi demand analysis.">
+<style>
+/* Plan: neutral report page, one blue sequential ramp for the heatmap, blue and orange for the two boroughs, system sans. */
+:root{--page:#f9f9f9;--surface:#fff;--ink:#191919;--ink2:#666;--grid:#e7e7e7;--axis:#c2c2c2;--hair:rgba(11,11,11,.10);--s1:#257de0;--s2:#f47230;--hm-lo:#cce3fd;--hm-hi:#0e3d7e;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--page:#0b0b0b;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#303030;--axis:#474747;--hair:rgba(255,255,255,.10);--s1:#338ced;--s2:#e76624;--hm-lo:#0e3d7e;--hm-hi:#84b9f3;color-scheme:dark}}
+:root[data-theme="dark"]{--page:#0b0b0b;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#303030;--axis:#474747;--hair:rgba(255,255,255,.10);--s1:#338ced;--s2:#e76624;--hm-lo:#0e3d7e;--hm-hi:#84b9f3;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:1120px;margin:0 auto;padding:28px 16px 56px;display:flex;flex-direction:column;gap:20px}
+header h1{font-size:28px;margin:0 0 4px;letter-spacing:-.01em;text-wrap:balance}
+header p{margin:0;color:var(--ink2);max-width:64ch}
+.facts{display:flex;flex-wrap:wrap;gap:6px 28px;margin:14px 0 0;padding:0;list-style:none;color:var(--ink2);font-size:13.5px}
+.facts b{color:var(--ink);font-weight:650}
+.card{background:var(--surface);border:1px solid var(--hair);border-radius:10px;padding:20px;min-width:0}
+.card h2{margin:0;font-size:17px;text-wrap:balance}
+.card .sub{margin:2px 0 14px;color:var(--ink2);font-size:13.5px;max-width:72ch}
+.head{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:flex-start}
+.seg{display:inline-flex;border:1px solid var(--axis);border-radius:8px;overflow:hidden;flex:none}
+.seg button{font:inherit;font-size:13px;color:var(--ink2);background:transparent;border:0;padding:6px 12px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--axis)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface);font-weight:600}
+.seg button:hover:not([aria-pressed="true"]){background:var(--grid)}
+.seg button:focus-visible,summary:focus-visible,.bars li:focus-visible{outline:2px solid var(--s1);outline-offset:2px}
+.scroll{overflow-x:auto}
+.take{margin:12px 0 0;color:var(--ink);font-size:14px;max-width:80ch}
+details{margin-top:14px;font-size:13px;color:var(--ink2)}
+summary{cursor:pointer;width:max-content}
+.tv{border-collapse:collapse;margin-top:8px;font-size:12px;font-variant-numeric:tabular-nums}
+.tv th,.tv td{padding:3px 8px;border-bottom:1px solid var(--grid);text-align:right;white-space:nowrap}
+.tv th:first-child,.tv td:first-child{text-align:left}
+.tv thead th{color:var(--ink2);font-weight:600}
+#tip{position:fixed;z-index:20;pointer-events:none;display:none;background:var(--surface);color:var(--ink);border:1px solid var(--axis);border-radius:8px;padding:8px 10px;box-shadow:0 4px 16px rgba(0,0,0,.18);font-size:12.5px;max-width:260px}
+#tip .v{font-weight:650;font-size:14px}
+#tip .t,#tip .s{color:var(--ink2)}
+</style>
+<div class="wrap">
+<header>
+  <h1>TaxiPulse: where and when to drive a yellow cab in New York</h1>
+  <p>One month of NYC yellow taxi trips, cleaned and turned into a guide for a driver: when demand peaks, which zones are busiest, and where a driver earns the most per hour of driving.</p>
+  <ul class="facts">
+    <li><b>October 2026</b></li>
+    <li><b>4,137,765</b> trips analysed (94.8% of 4,366,094 raw rows)</li>
+    <li><b>5.2%</b> removed by 10 validation rules</li>
+    <li>Source: NYC Taxi and Limousine Commission</li>
+  </ul>
+</header>
+
+<section class="card" aria-labelledby="h-heat">
+  <style>
+  .hm{display:grid;grid-template-columns:38px repeat(24,minmax(20px,1fr));gap:2px;min-width:680px}
+  .hm .hl,.hm .rl{font-size:11px;color:var(--ink2);display:flex;align-items:center}
+  .hm .hl{justify-content:center;height:16px}
+  .hm .c{height:28px;border-radius:3px}
+  .hm .c:hover{outline:2px solid var(--ink);position:relative;z-index:1}
+  .lg{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:12px;color:var(--ink2)}
+  .lg i{display:block;width:160px;height:10px;border-radius:5px;background:linear-gradient(in oklab to right,var(--hm-lo),var(--hm-hi))}
+  </style>
+  <div class="head">
+    <div>
+      <h2 id="h-heat">When demand peaks</h2>
+      <p class="sub" id="heat-sub"></p>
+    </div>
+    <div class="seg" role="group" aria-label="Heatmap measure">
+      <button type="button" id="m-pd" aria-pressed="true">Pickups per day</button>
+      <button type="button" id="m-rph" aria-pressed="false">Fare per driving hour</button>
+    </div>
+  </div>
+  <div class="scroll"><div class="hm" id="hm" aria-hidden="true"></div></div>
+  <div class="lg"><span id="lg-lo"></span><i></i><span id="lg-hi"></span></div>
+  <p class="take" id="heat-take"></p>
+  <details><summary>Table view</summary><div class="scroll" id="heat-tv"></div></details>
+</section>
+
+<section class="card" aria-labelledby="h-zones">
+  <style>
+  .bars{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+  .bars li{display:grid;grid-template-columns:minmax(120px,230px) 1fr;align-items:center;gap:12px;border-radius:6px}
+  .bars .nm{font-size:13.5px;line-height:1.25}
+  .bars .bw{display:flex;align-items:center;gap:8px;min-width:0}
+  .bars .b{height:20px;border-radius:0 4px 4px 0;flex:none}
+  .bars .b.s1{background:var(--s1)}.bars .b.s2{background:var(--s2)}
+  .bars .val{font-size:13px;font-variant-numeric:tabular-nums;width:64px;flex:none}
+  .bars li:hover .b{filter:brightness(1.12)}
+  .key{display:flex;gap:16px;font-size:12.5px;color:var(--ink2);margin:0 0 12px}
+  .key span{display:inline-flex;align-items:center;gap:6px}
+  .key i{width:10px;height:10px;border-radius:2px;display:block}
+  @media (max-width:520px){.bars li{grid-template-columns:1fr;gap:3px}}
+  </style>
+  <h2 id="h-zones">Busiest pickup zones</h2>
+  <p class="sub">Top 10 of 257 pickup zones by trips across the whole month.</p>
+  <div class="key"><span><i style="background:var(--s1)"></i>Manhattan</span><span><i style="background:var(--s2)"></i>Queens</span></div>
+  <ul class="bars" id="bars"></ul>
+  <details><summary>Table view</summary><div class="scroll" id="zones-tv"></div></details>
+</section>
+
+<section class="card" aria-labelledby="h-rec">
+  <style>
+  .rec{width:100%;border-collapse:collapse;min-width:640px}
+  .rec th{font-size:12px;color:var(--ink2);font-weight:600;text-align:left;padding:6px 12px 8px 0;border-bottom:1px solid var(--axis)}
+  .rec td{vertical-align:top;padding:12px 16px 12px 0;border-bottom:1px solid var(--grid)}
+  .rec td.blk{font-weight:600;font-size:13.5px;white-space:nowrap;padding-right:20px}
+  .rec td.blk small{display:block;font-weight:400;color:var(--ink2);font-size:12px}
+  .rec ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+  .rec li{display:grid;grid-template-columns:16px 1fr auto;gap:8px;align-items:baseline;font-size:13.5px}
+  .rec li .rk{color:var(--ink2);font-size:12px}
+  .rec li:first-child .zn{font-weight:650}
+  .rec li .rate{font-variant-numeric:tabular-nums;color:var(--ink2)}
+  .pill{font-size:11px;border:1px solid var(--axis);border-radius:10px;padding:0 6px;margin-left:6px;color:var(--ink2);white-space:nowrap}
+  .caveat{margin:14px 0 0;padding:10px 12px;border-left:3px solid var(--ink2);background:var(--page);font-size:13.5px;max-width:80ch}
+  </style>
+  <div class="head">
+    <div>
+      <h2 id="h-rec">Where to drive</h2>
+      <p class="sub">The three best pickup zones in each part of the day, ranked by fare per hour of driving. Only each block's busiest quarter of zones count, so a driver can find fares.</p>
+    </div>
+    <div class="seg" role="group" aria-label="Zones to include">
+      <button type="button" id="s-ex" aria-pressed="true">Excluding airports</button>
+      <button type="button" id="s-all" aria-pressed="false">All zones</button>
+    </div>
+  </div>
+  <div class="scroll"><table class="rec" id="rec"></table></div>
+  <p class="caveat" id="rec-note"></p>
+</section>
+
+<section class="card" aria-labelledby="h-method">
+  <style>.m{margin:8px 0 0;padding-left:18px;color:var(--ink2);font-size:13.5px;max-width:80ch}.m li{margin:4px 0}</style>
+  <h2 id="h-method">How the numbers were built</h2>
+  <ul class="m">
+    <li>Trips were checked against 10 rules (missing values, trips outside the month, zero or negative duration, distance or fare, impossible speeds, unknown pickup zone) and 228,329 rows were dropped.</li>
+    <li>Earnings use the metered fare only. Tips are recorded for card payments (about 62% of trips) but not for cash or flex-fare trips (about 37%), so adding tips would favour card-heavy zones.</li>
+    <li>Fare per driving hour counts only time with a passenger. It cannot see waiting for the next fare, airport queues or the empty drive back, which is why airports look better than they are.</li>
+    <li>October 2026 has five Thursdays, Fridays and Saturdays and four of every other weekday, so the heatmap divides totals by the number of days.</li>
+    <li>A zone and time block needs at least 50 trips to be ranked. One month shows no seasonal pattern.</li>
+  </ul>
+</section>
+</div>
+<div id="tip" role="tooltip"></div>
+
+<script>
+const D={"heat":[[1,0,8149,4.34,94.33],[1,1,3814,4.38,93.6],[1,2,2173,4.3,94.87],[1,3,1604,4.51,100.2],[1,4,2622,4.55,107.01],[1,5,5056,4.77,103.81],[1,6,10253,5.06,88.76],[1,7,18041,5.95,80.45],[1,8,22310,6.34,73.91],[1,9,20682,6.23,71.5],[1,10,19321,6.24,69.55],[1,11,19872,6.56,68.31],[1,12,20644,6.49,69.61],[1,13,21330,6.32,69.25],[1,14,25088,6.12,68.08],[1,15,26411,6.48,67.58],[1,16,24263,6.14,66.22],[1,17,27062,6.29,67.86],[1,18,27345,6.26,69.44],[1,19,24978,5.83,74.82],[1,20,27316,5.39,80.37],[1,21,27760,5.52,82.22],[1,22,21118,5.25,83.35],[1,23,14615,4.74,88.92],[2,0,7605,4.6,93.77],[2,1,3462,4.63,94.22],[2,2,1826,4.51,88.99],[2,3,1292,4.32,96.13],[2,4,1782,4.36,97.7],[2,5,4314,4.56,93.91],[2,6,9879,5.0,80.54],[2,7,20468,6.01,72.94],[2,8,25752,6.92,69.08],[2,9,24686,6.91,66.42],[2,10,22350,6.91,64.9],[2,11,22406,7.24,64.33],[2,12,23153,7.26,65.04],[2,13,23425,7.04,64.88],[2,14,26397,6.8,63.92],[2,15,28534,7.09,63.03],[2,16,26454,6.89,61.65],[2,17,31446,7.21,61.95],[2,18,32532,7.15,64.16],[2,19,31068,6.49,70.17],[2,20,35246,5.92,75.93],[2,21,36540,6.44,83.27],[2,22,30969,6.22,84.19],[2,23,19080,5.32,84.33],[3,0,9199,4.87,86.25],[3,1,4452,4.71,89.36],[3,2,2394,4.53,88.61],[3,3,1591,4.3,93.55],[3,4,1893,4.42,98.3],[3,5,4354,4.44,94.88],[3,6,9971,4.99,81.49],[3,7,21715,6.2,74.2],[3,8,27298,7.1,71.46],[3,9,25070,6.96,67.49],[3,10,23028,7.02,63.21],[3,11,23752,7.45,63.79],[3,12,25358,7.45,63.78],[3,13,25190,7.18,64.06],[3,14,27644,6.85,63.58],[3,15,29310,7.19,62.94],[3,16,27274,6.91,61.72],[3,17,31868,7.17,61.81],[3,18,33991,7.27,63.7],[3,19,33382,6.61,68.43],[3,20,37338,5.96,73.81],[3,21,39007,6.34,79.96],[3,22,33229,6.01,80.87],[3,23,23386,5.5,84.27],[4,0,15040,5.08,85.53],[4,1,7507,4.91,89.64],[4,2,3958,4.77,88.32],[4,3,2637,4.49,91.36],[4,4,3111,4.41,97.92],[4,5,6203,4.6,96.15],[4,6,13701,5.09,83.65],[4,7,27327,6.27,76.58],[4,8,34477,7.05,72.08],[4,9,32453,7.02,66.78],[4,10,29222,7.06,64.04],[4,11,29906,7.2,63.76],[4,12,30654,7.19,64.22],[4,13,31563,7.05,64.56],[4,14,36502,6.85,62.47],[4,15,39054,7.48,61.51],[4,16,35814,7.08,59.86],[4,17,41762,7.47,60.38],[4,18,45361,7.46,62.88],[4,19,44231,6.89,67.32],[4,20,49172,6.32,72.68],[4,21,51703,6.47,77.45],[4,22,49088,6.43,81.12],[4,23,38498,5.8,81.29],[5,0,24422,5.3,82.55],[5,1,14067,5.06,85.99],[5,2,8400,4.9,83.78],[5,3,5282,4.71,90.43],[5,4,4744,4.54,98.69],[5,5,6722,4.58,96.85],[5,6,13475,5.05,87.5],[5,7,24476,5.86,77.07],[5,8,29384,6.36,73.03],[5,9,27848,6.34,70.32],[5,10,27638,6.53,67.49],[5,11,28262,6.73,66.34],[5,12,29807,6.65,67.32],[5,13,31866,6.58,68.01],[5,14,37909,6.63,64.81],[5,15,40176,7.42,62.92],[5,16,35048,6.93,62.15],[5,17,40156,7.04,62.11],[5,18,44126,7.28,65.06],[5,19,44613,7.33,67.47],[5,20,44135,6.2,69.99],[5,21,44465,6.12,70.88],[5,22,46801,6.1,70.54],[5,23,47228,6.23,76.43],[6,0,41823,6.34,82.53],[6,1,33826,6.14,83.08],[6,2,25252,6.0,85.87],[6,3,17905,5.79,91.36],[6,4,11417,5.4,96.56],[6,5,5807,4.64,94.93],[6,6,7658,4.51,93.95],[6,7,10836,4.65,89.09],[6,8,16462,5.13,81.36],[6,9,22992,5.56,78.1],[6,10,27714,5.94,74.87],[6,11,31026,6.22,72.78],[6,12,34689,6.45,71.04],[6,13,35919,6.52,70.84],[6,14,37000,6.25,70.89],[6,15,39684,6.38,69.25],[6,16,42450,6.65,67.75],[6,17,44806,6.71,66.65],[6,18,48594,7.02,67.27],[6,19,49239,7.13,68.99],[6,20,44191,6.7,69.87],[6,21,44609,6.55,69.61],[6,22,47600,6.8,72.63],[6,23,50816,7.25,82.41],[7,0,35583,6.67,88.28],[7,1,27505,6.07,85.3],[7,2,20347,5.61,84.83],[7,3,14443,5.46,90.78],[7,4,9732,5.05,95.44],[7,5,5324,4.43,98.06],[7,6,6626,4.45,98.1],[7,7,7967,4.44,95.88],[7,8,11231,4.75,87.58],[7,9,17485,5.18,82.27],[7,10,22971,5.56,77.43],[7,11,26988,6.02,74.18],[7,12,29382,6.26,72.93],[7,13,30588,6.44,73.13],[7,14,30692,6.22,69.83],[7,15,30702,6.17,68.73],[7,16,31950,6.45,68.81],[7,17,32608,6.46,70.35],[7,18,32043,6.21,70.29],[7,19,27107,5.55,72.15],[7,20,24697,5.19,75.52],[7,21,23132,4.96,78.44],[7,22,18631,4.68,82.12],[7,23,13535,4.41,89.81]],"zones":[{"zone":"Upper East Side South","borough":"Manhattan","trips":194341},{"zone":"Upper East Side North","borough":"Manhattan","trips":172503},{"zone":"Midtown Center","borough":"Manhattan","trips":164632},{"zone":"JFK Airport","borough":"Queens","trips":146576},{"zone":"Lincoln Square East","borough":"Manhattan","trips":129812},{"zone":"Midtown East","borough":"Manhattan","trips":122353},{"zone":"East Village","borough":"Manhattan","trips":116930},{"zone":"Penn Station/Madison Sq West","borough":"Manhattan","trips":116362},{"zone":"LaGuardia Airport","borough":"Queens","trips":113241},{"zone":"Times Sq/Theatre District","borough":"Manhattan","trips":111053}],"recs":[{"scope":"All zones","day_type":"weekday","time_block":"Overnight (00-05)","rank":1,"zone":"JFK Airport","id":132,"rph":120.66},{"scope":"All zones","day_type":"weekday","time_block":"Overnight (00-05)","rank":2,"zone":"LaGuardia Airport","id":138,"rph":114.84},{"scope":"All zones","day_type":"weekday","time_block":"Overnight (00-05)","rank":3,"zone":"Midtown Center","id":161,"rph":92.28},{"scope":"All zones","day_type":"weekday","time_block":"Morning rush (06-09)","rank":1,"zone":"Lower East Side","id":148,"rph":87.96},{"scope":"All zones","day_type":"weekday","time_block":"Morning rush (06-09)","rank":2,"zone":"Financial District North","id":87,"rph":82.4},{"scope":"All zones","day_type":"weekday","time_block":"Morning rush (06-09)","rank":3,"zone":"Washington Heights South","id":244,"rph":79.71},{"scope":"All zones","day_type":"weekday","time_block":"Midday (10-15)","rank":1,"zone":"JFK Airport","id":132,"rph":72.51},{"scope":"All zones","day_type":"weekday","time_block":"Midday (10-15)","rank":2,"zone":"LaGuardia Airport","id":138,"rph":68.81},{"scope":"All zones","day_type":"weekday","time_block":"Midday (10-15)","rank":3,"zone":"Clinton West","id":50,"rph":68.51},{"scope":"All zones","day_type":"weekday","time_block":"Evening rush (16-19)","rank":1,"zone":"JFK Airport","id":132,"rph":77.82},{"scope":"All zones","day_type":"weekday","time_block":"Evening rush (16-19)","rank":2,"zone":"LaGuardia Airport","id":138,"rph":71.45},{"scope":"All zones","day_type":"weekday","time_block":"Evening rush (16-19)","rank":3,"zone":"TriBeCa/Civic Center","id":231,"rph":65.24},{"scope":"All zones","day_type":"weekday","time_block":"Night (20-23)","rank":1,"zone":"JFK Airport","id":132,"rph":104.26},{"scope":"All zones","day_type":"weekday","time_block":"Night (20-23)","rank":2,"zone":"LaGuardia Airport","id":138,"rph":99.63},{"scope":"All zones","day_type":"weekday","time_block":"Night (20-23)","rank":3,"zone":"Financial District North","id":87,"rph":81.82},{"scope":"All zones","day_type":"weekend","time_block":"Overnight (00-05)","rank":1,"zone":"JFK Airport","id":132,"rph":113.26},{"scope":"All zones","day_type":"weekend","time_block":"Overnight (00-05)","rank":2,"zone":"East Williamsburg","id":80,"rph":105.48},{"scope":"All zones","day_type":"weekend","time_block":"Overnight (00-05)","rank":3,"zone":"Williamsburg (North Side)","id":255,"rph":93.46},{"scope":"All zones","day_type":"weekend","time_block":"Morning rush (06-09)","rank":1,"zone":"JFK Airport","id":132,"rph":109.54},{"scope":"All zones","day_type":"weekend","time_block":"Morning rush (06-09)","rank":2,"zone":"LaGuardia Airport","id":138,"rph":101.39},{"scope":"All zones","day_type":"weekend","time_block":"Morning rush (06-09)","rank":3,"zone":"Times Sq/Theatre District","id":230,"rph":93.09},{"scope":"All zones","day_type":"weekend","time_block":"Midday (10-15)","rank":1,"zone":"JFK Airport","id":132,"rph":80.43},{"scope":"All zones","day_type":"weekend","time_block":"Midday (10-15)","rank":2,"zone":"LaGuardia Airport","id":138,"rph":79.96},{"scope":"All zones","day_type":"weekend","time_block":"Midday (10-15)","rank":3,"zone":"Morningside Heights","id":166,"rph":73.29},{"scope":"All zones","day_type":"weekend","time_block":"Evening rush (16-19)","rank":1,"zone":"JFK Airport","id":132,"rph":83.13},{"scope":"All zones","day_type":"weekend","time_block":"Evening rush (16-19)","rank":2,"zone":"LaGuardia Airport","id":138,"rph":80.13},{"scope":"All zones","day_type":"weekend","time_block":"Evening rush (16-19)","rank":3,"zone":"Yorkville West","id":263,"rph":70.62},{"scope":"All zones","day_type":"weekend","time_block":"Night (20-23)","rank":1,"zone":"JFK Airport","id":132,"rph":103.2},{"scope":"All zones","day_type":"weekend","time_block":"Night (20-23)","rank":2,"zone":"LaGuardia Airport","id":138,"rph":101.5},{"scope":"All zones","day_type":"weekend","time_block":"Night (20-23)","rank":3,"zone":"Financial District North","id":87,"rph":78.59},{"scope":"Excluding airports","day_type":"weekday","time_block":"Overnight (00-05)","rank":1,"zone":"Midtown Center","id":161,"rph":92.28},{"scope":"Excluding airports","day_type":"weekday","time_block":"Overnight (00-05)","rank":2,"zone":"Sutton Place/Turtle Bay North","id":229,"rph":91.36},{"scope":"Excluding airports","day_type":"weekday","time_block":"Overnight (00-05)","rank":3,"zone":"Murray Hill","id":170,"rph":90.58},{"scope":"Excluding airports","day_type":"weekday","time_block":"Morning rush (06-09)","rank":1,"zone":"Lower East Side","id":148,"rph":87.96},{"scope":"Excluding airports","day_type":"weekday","time_block":"Morning rush (06-09)","rank":2,"zone":"Financial District North","id":87,"rph":82.4},{"scope":"Excluding airports","day_type":"weekday","time_block":"Morning rush (06-09)","rank":3,"zone":"Washington Heights South","id":244,"rph":79.71},{"scope":"Excluding airports","day_type":"weekday","time_block":"Midday (10-15)","rank":1,"zone":"Clinton West","id":50,"rph":68.51},{"scope":"Excluding airports","day_type":"weekday","time_block":"Midday (10-15)","rank":2,"zone":"Morningside Heights","id":166,"rph":68.28},{"scope":"Excluding airports","day_type":"weekday","time_block":"Midday (10-15)","rank":3,"zone":"Yorkville East","id":262,"rph":67.28},{"scope":"Excluding airports","day_type":"weekday","time_block":"Evening rush (16-19)","rank":1,"zone":"TriBeCa/Civic Center","id":231,"rph":65.24},{"scope":"Excluding airports","day_type":"weekday","time_block":"Evening rush (16-19)","rank":2,"zone":"Upper West Side North","id":238,"rph":64.52},{"scope":"Excluding airports","day_type":"weekday","time_block":"Evening rush (16-19)","rank":3,"zone":"Yorkville West","id":263,"rph":63.82},{"scope":"Excluding airports","day_type":"weekday","time_block":"Night (20-23)","rank":1,"zone":"Financial District North","id":87,"rph":81.82},{"scope":"Excluding airports","day_type":"weekday","time_block":"Night (20-23)","rank":2,"zone":"Times Sq/Theatre District","id":230,"rph":78.9},{"scope":"Excluding airports","day_type":"weekday","time_block":"Night (20-23)","rank":3,"zone":"Midtown Center","id":161,"rph":78.76},{"scope":"Excluding airports","day_type":"weekend","time_block":"Overnight (00-05)","rank":1,"zone":"East Williamsburg","id":80,"rph":105.48},{"scope":"Excluding airports","day_type":"weekend","time_block":"Overnight (00-05)","rank":2,"zone":"Williamsburg (North Side)","id":255,"rph":93.46},{"scope":"Excluding airports","day_type":"weekend","time_block":"Overnight (00-05)","rank":3,"zone":"Financial District North","id":87,"rph":89.35},{"scope":"Excluding airports","day_type":"weekend","time_block":"Morning rush (06-09)","rank":1,"zone":"Times Sq/Theatre District","id":230,"rph":93.09},{"scope":"Excluding airports","day_type":"weekend","time_block":"Morning rush (06-09)","rank":2,"zone":"Midtown Center","id":161,"rph":92.59},{"scope":"Excluding airports","day_type":"weekend","time_block":"Morning rush (06-09)","rank":3,"zone":"Midtown North","id":163,"rph":89.49},{"scope":"Excluding airports","day_type":"weekend","time_block":"Midday (10-15)","rank":1,"zone":"Morningside Heights","id":166,"rph":73.29},{"scope":"Excluding airports","day_type":"weekend","time_block":"Midday (10-15)","rank":2,"zone":"Yorkville East","id":262,"rph":73.23},{"scope":"Excluding airports","day_type":"weekend","time_block":"Midday (10-15)","rank":3,"zone":"Lenox Hill East","id":140,"rph":72.76},{"scope":"Excluding airports","day_type":"weekend","time_block":"Evening rush (16-19)","rank":1,"zone":"Yorkville West","id":263,"rph":70.62},{"scope":"Excluding airports","day_type":"weekend","time_block":"Evening rush (16-19)","rank":2,"zone":"Lincoln Square West","id":143,"rph":70.6},{"scope":"Excluding airports","day_type":"weekend","time_block":"Evening rush (16-19)","rank":3,"zone":"Lenox Hill East","id":140,"rph":70.52},{"scope":"Excluding airports","day_type":"weekend","time_block":"Night (20-23)","rank":1,"zone":"Financial District North","id":87,"rph":78.59},{"scope":"Excluding airports","day_type":"weekend","time_block":"Night (20-23)","rank":2,"zone":"Upper West Side North","id":238,"rph":75.9},{"scope":"Excluding airports","day_type":"weekend","time_block":"Night (20-23)","rank":3,"zone":"TriBeCa/Civic Center","id":231,"rph":75.64}]};
+const NDAYS={1:4,2:4,3:4,4:5,5:5,6:5,7:4};
+const DOWL=['','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const DOWS=['','Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const TOTAL=4137765;
+const $=s=>document.querySelector(s);
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+const pad=h=>String(h).padStart(2,'0');
+const mk=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
+
+/* tooltip: one element, text only */
+const tip=$('#tip');
+function showTip(t,x,y){
+  tip.textContent='';
+  if(t.dataset.t)tip.append(mk('div','t',t.dataset.t));
+  tip.append(mk('div','v',t.dataset.v));
+  if(t.dataset.s)tip.append(mk('div','s',t.dataset.s));
+  tip.style.display='block';
+  const w=tip.offsetWidth,h=tip.offsetHeight;
+  tip.style.left=Math.max(8,Math.min(x+14,innerWidth-w-8))+'px';
+  tip.style.top=Math.max(8,Math.min(y+14,innerHeight-h-8))+'px';
+}
+const hideTip=()=>{tip.style.display='none'};
+document.addEventListener('pointermove',e=>{const t=e.target.closest&&e.target.closest('[data-v]');t?showTip(t,e.clientX,e.clientY):hideTip()});
+document.addEventListener('focusin',e=>{const t=e.target.closest&&e.target.closest('[data-v]');if(t){const r=t.getBoundingClientRect();showTip(t,r.left+24,r.top)}});
+document.addEventListener('focusout',hideTip);
+document.addEventListener('pointerleave',hideTip);
+
+/* heatmap */
+const heat=D.heat.map(([dow,h,trips,rpm,rph])=>({dow,h,trips,rpm,rph,pd:trips/NDAYS[dow]}));
+const grid={};heat.forEach(c=>{grid[c.dow*100+c.h]=c});
+let metric='pd';
+function heatText(c,k){return k==='pd'?fmt(c.pd)+' pickups per day':'$'+Math.round(c.rph)+' per driving hour'}
+function renderHeat(){
+  const vals=heat.map(c=>c[metric]),lo=Math.min(...vals),hi=Math.max(...vals);
+  const el=$('#hm');el.textContent='';
+  el.append(mk('div'));
+  for(let h=0;h<24;h++)el.append(mk('div','hl',h%3===0?pad(h):''));
+  for(let d=1;d<=7;d++){
+    el.append(mk('div','rl',DOWS[d]));
+    for(let h=0;h<24;h++){
+      const c=grid[d*100+h],p=Math.round((c[metric]-lo)/(hi-lo)*100);
+      const b=mk('div','c');
+      b.style.background='color-mix(in oklab, var(--hm-hi) '+p+'%, var(--hm-lo))';
+      b.dataset.t=DOWL[d]+', '+pad(h)+':00 to '+pad(h)+':59';
+      b.dataset.v=heatText(c,metric);
+      b.dataset.s=heatText(c,metric==='pd'?'rph':'pd');
+      el.append(b);
+    }
+  }
+  const f=metric==='pd'?(v=>fmt(v)):(v=>'$'+Math.round(v));
+  $('#lg-lo').textContent=f(lo);$('#lg-hi').textContent=f(hi)+(metric==='pd'?' pickups per day':' per driving hour');
+  $('#heat-sub').textContent=metric==='pd'
+    ?'Average pickups per day for each weekday and hour, all zones. Darker means busier.'
+    :'Metered fare earned per hour of driving with a passenger, for each weekday and hour, all zones. Darker means higher.';
+  const best=heat.reduce((a,c)=>c[metric]>a[metric]?c:a),low=heat.reduce((a,c)=>c[metric]<a[metric]?c:a);
+  const lab=c=>DOWL[c.dow]+' '+pad(c.h)+':00';
+  if(metric==='pd'){
+    const sat=grid[600],mon=grid[100];
+    $('#heat-take').textContent='Busiest hour: '+lab(best)+', about '+fmt(best.pd)+' pickups per day. Weekend small hours run hot: '+lab(sat)+' averages '+fmt(sat.pd)+' pickups per day, against '+fmt(mon.pd)+' on '+lab(mon)+'.';
+  }else{
+    $('#heat-take').textContent='Highest: '+lab(best)+' at $'+Math.round(best.rph)+' per driving hour. Lowest: '+lab(low)+' at $'+Math.round(low.rph)+'. Quiet roads make small-hours trips quick, so the fare per hour rises even when there are fewer of them.';
+  }
+  $('#m-pd').setAttribute('aria-pressed',metric==='pd');$('#m-rph').setAttribute('aria-pressed',metric==='rph');
+  const tv=mk('table','tv'),th=mk('thead'),hr=mk('tr');hr.append(mk('th',null,'Day'));
+  for(let h=0;h<24;h++)hr.append(mk('th',null,pad(h)));th.append(hr);tv.append(th);
+  const tb=mk('tbody');
+  for(let d=1;d<=7;d++){const r=mk('tr');r.append(mk('td',null,DOWS[d]));for(let h=0;h<24;h++)r.append(mk('td',null,metric==='pd'?fmt(grid[d*100+h].pd):String(Math.round(grid[d*100+h].rph))));tb.append(r)}
+  tv.append(tb);$('#heat-tv').textContent='';$('#heat-tv').append(tv);
+}
+$('#m-pd').onclick=()=>{metric='pd';renderHeat()};
+$('#m-rph').onclick=()=>{metric='rph';renderHeat()};
+renderHeat();
+
+/* top zones */
+(function(){
+  const max=D.zones[0].trips,ul=$('#bars');
+  D.zones.forEach((z,i)=>{
+    const li=mk('li');li.tabIndex=0;
+    li.dataset.t=z.borough;li.dataset.v=fmt(z.trips)+' trips';li.dataset.s=(z.trips/TOTAL*100).toFixed(1)+'% of all trips';
+    li.append(mk('div','nm',(i+1)+'. '+z.zone));
+    const bw=mk('div','bw'),b=mk('div','b '+(z.borough==='Queens'?'s2':'s1'));
+    b.style.width='calc((100% - 72px) * '+(z.trips/max).toFixed(4)+')';
+    bw.append(b,mk('span','val',fmt(z.trips)));li.append(bw);ul.append(li);
+  });
+  const tv=mk('table','tv'),th=mk('thead'),hr=mk('tr');
+  ['Zone','Borough','Trips','Share of trips'].forEach(t=>hr.append(mk('th',null,t)));th.append(hr);tv.append(th);
+  const tb=mk('tbody');
+  D.zones.forEach(z=>{const r=mk('tr');[z.zone,z.borough,fmt(z.trips),(z.trips/TOTAL*100).toFixed(1)+'%'].forEach(t=>r.append(mk('td',null,t)));tb.append(r)});
+  tv.append(tb);$('#zones-tv').append(tv);
+})();
+
+/* recommendations */
+const BLOCKS=[['Overnight (00-05)','Overnight','00:00 to 05:59'],['Morning rush (06-09)','Morning rush','06:00 to 09:59'],['Midday (10-15)','Midday','10:00 to 15:59'],['Evening rush (16-19)','Evening rush','16:00 to 19:59'],['Night (20-23)','Night','20:00 to 23:59']];
+const AIRPORTS=new Set([1,132,138]);
+let scope='Excluding airports';
+function renderRec(){
+  const rows=D.recs.filter(r=>r.scope===scope);
+  const t=$('#rec');t.textContent='';
+  const hr=mk('tr');['Time of day','Weekday (Mon to Fri)','Weekend (Sat and Sun)'].forEach(x=>hr.append(mk('th',null,x)));
+  const th=mk('thead');th.append(hr);t.append(th);
+  const tb=mk('tbody');
+  BLOCKS.forEach(([key,name,range])=>{
+    const tr=mk('tr'),td=mk('td','blk',name);td.append(mk('small',null,range));tr.append(td);
+    ['weekday','weekend'].forEach(dt=>{
+      const c=mk('td'),ol=mk('ol');
+      rows.filter(r=>r.time_block===key&&r.day_type===dt).sort((a,b)=>a.rank-b.rank).forEach(r=>{
+        const li=mk('li');li.append(mk('span','rk',String(r.rank)));
+        const z=mk('span','zn',r.zone);if(AIRPORTS.has(r.id))z.append(mk('span','pill','Airport'));
+        li.append(z,mk('span','rate','$'+Math.round(r.rph)+'/hr'));ol.append(li);
+      });
+      c.append(ol);tr.append(c);
+    });
+    tb.append(tr);
+  });
+  t.append(tb);
+  $('#s-ex').setAttribute('aria-pressed',scope==='Excluding airports');$('#s-all').setAttribute('aria-pressed',scope==='All zones');
+  const all=D.recs.filter(r=>r.scope==='All zones'&&r.rank===1),jfk=all.filter(r=>r.zone==='JFK Airport').length;
+  $('#rec-note').textContent=scope==='All zones'
+    ?'Airports lead when included: JFK ranks first in '+jfk+' of '+all.length+' time blocks. Fare per driving hour cannot see airport queues or the empty drive back, so treat these as an upper bound.'
+    :'Airports are left out here, so these are the zones to work inside the city. They rank on fare per driving hour, which ignores time spent waiting for the next fare.';
+}
+$('#s-ex').onclick=()=>{scope='Excluding airports';renderRec()};
+$('#s-all').onclick=()=>{scope='All zones';renderRec()};
+renderRec();
+</script>
+</body>
+</html>

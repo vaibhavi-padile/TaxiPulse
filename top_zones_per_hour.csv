@@ -1,0 +1,241 @@
+day_type,pickup_hour,demand_rank,borough,zone,pu_zone_id,trips,avg_trips_per_day,prev_hour_trips,pct_change_vs_prev_hour
+weekday,0,1,Queens,JFK Airport,132,4814,218.82,,
+weekday,0,2,Manhattan,East Village,79,3142,142.82,,
+weekday,0,3,Manhattan,West Village,249,3064,139.27,,
+weekday,0,4,Manhattan,Times Sq/Theatre District,230,2403,109.23,,
+weekday,0,5,Manhattan,Greenwich Village South,114,2340,106.36,,
+weekday,1,1,Manhattan,East Village,79,2059,93.59,3142,-34.5
+weekday,1,2,Manhattan,West Village,249,1863,84.68,3064,-39.2
+weekday,1,3,Queens,JFK Airport,132,1817,82.59,4814,-62.3
+weekday,1,4,Manhattan,Lower East Side,148,1703,77.41,2174,-21.7
+weekday,1,5,Manhattan,Clinton East,48,1409,64.05,2260,-37.7
+weekday,2,1,Manhattan,East Village,79,1365,62.05,2059,-33.7
+weekday,2,2,Manhattan,Lower East Side,148,1171,53.23,1703,-31.2
+weekday,2,3,Manhattan,West Village,249,1030,46.82,1863,-44.7
+weekday,2,4,Manhattan,Clinton East,48,1006,45.73,1409,-28.6
+weekday,2,5,Manhattan,Greenwich Village South,114,699,31.77,1325,-47.2
+weekday,3,1,Manhattan,East Village,79,920,41.82,1365,-32.6
+weekday,3,2,Manhattan,Clinton East,48,801,36.41,1006,-20.4
+weekday,3,3,Manhattan,Lower East Side,148,784,35.64,1171,-33.0
+weekday,3,4,Manhattan,West Village,249,598,27.18,1030,-41.9
+weekday,3,5,Manhattan,Times Sq/Theatre District,230,398,18.09,596,-33.2
+weekday,4,1,Manhattan,Clinton East,48,732,33.27,801,-8.6
+weekday,4,2,Manhattan,East Village,79,635,28.86,920,-31.0
+weekday,4,3,Manhattan,Lower East Side,148,477,21.68,784,-39.2
+weekday,4,4,Manhattan,Times Sq/Theatre District,230,447,20.32,398,12.3
+weekday,4,5,Manhattan,West Village,249,372,16.91,598,-37.8
+weekday,5,1,Queens,JFK Airport,132,1949,88.59,325,499.7
+weekday,5,2,Manhattan,Penn Station/Madison Sq West,186,1174,53.36,226,419.5
+weekday,5,3,Manhattan,Garment District,100,942,42.82,181,420.4
+weekday,5,4,Manhattan,Clinton East,48,891,40.5,732,21.7
+weekday,5,5,Manhattan,Yorkville West,263,842,38.27,314,168.2
+weekday,6,1,Queens,JFK Airport,132,2917,132.59,1949,49.7
+weekday,6,2,Manhattan,Penn Station/Madison Sq West,186,2516,114.36,1174,114.3
+weekday,6,3,Manhattan,Upper East Side North,236,2220,100.91,597,271.9
+weekday,6,4,Manhattan,Yorkville East,262,1963,89.23,785,150.1
+weekday,6,5,Manhattan,Yorkville West,263,1849,84.05,842,119.6
+weekday,7,1,Manhattan,Upper East Side North,236,6895,313.41,2220,210.6
+weekday,7,2,Manhattan,Upper East Side South,237,4887,222.14,1128,333.2
+weekday,7,3,Manhattan,Yorkville East,262,3842,174.64,1963,95.7
+weekday,7,4,Manhattan,Penn Station/Madison Sq West,186,3760,170.91,2516,49.4
+weekday,7,5,Manhattan,Lenox Hill West,141,3539,160.86,1547,128.8
+weekday,8,1,Manhattan,Upper East Side North,236,9070,412.27,6895,31.5
+weekday,8,2,Manhattan,Upper East Side South,237,6638,301.73,4887,35.8
+weekday,8,3,Manhattan,Lenox Hill East,140,4619,209.95,3397,36.0
+weekday,8,4,Manhattan,Penn Station/Madison Sq West,186,4462,202.82,3760,18.7
+weekday,8,5,Manhattan,Upper West Side South,239,4430,201.36,3412,29.8
+weekday,9,1,Manhattan,Upper East Side North,236,7912,359.64,9070,-12.8
+weekday,9,2,Manhattan,Upper East Side South,237,7051,320.5,6638,6.2
+weekday,9,3,Manhattan,Penn Station/Madison Sq West,186,4936,224.36,4462,10.6
+weekday,9,4,Manhattan,Midtown East,162,4407,200.32,3799,16.0
+weekday,9,5,Queens,LaGuardia Airport,138,4400,200.0,2604,69.0
+weekday,10,1,Manhattan,Upper East Side North,236,7716,350.73,7912,-2.5
+weekday,10,2,Manhattan,Upper East Side South,237,7326,333.0,7051,3.9
+weekday,10,3,Queens,LaGuardia Airport,138,4994,227.0,4400,13.5
+weekday,10,4,Manhattan,Midtown Center,161,4441,201.86,3959,12.2
+weekday,10,5,Manhattan,Midtown East,162,4425,201.14,4407,0.4
+weekday,11,1,Manhattan,Upper East Side South,237,8290,376.82,7326,13.2
+weekday,11,2,Manhattan,Upper East Side North,236,8248,374.91,7716,6.9
+weekday,11,3,Manhattan,Midtown Center,161,5301,240.95,4441,19.4
+weekday,11,4,Queens,LaGuardia Airport,138,4910,223.18,4994,-1.7
+weekday,11,5,Manhattan,Penn Station/Madison Sq West,186,4615,209.77,4085,13.0
+weekday,12,1,Manhattan,Upper East Side South,237,8752,397.82,8290,5.6
+weekday,12,2,Manhattan,Upper East Side North,236,8480,385.45,8248,2.8
+weekday,12,3,Manhattan,Midtown Center,161,5769,262.23,5301,8.8
+weekday,12,4,Manhattan,Upper West Side South,239,4492,204.18,4156,8.1
+weekday,12,5,Manhattan,Lincoln Square East,142,4382,199.18,4046,8.3
+weekday,13,1,Manhattan,Upper East Side South,237,8866,403.0,8752,1.3
+weekday,13,2,Manhattan,Upper East Side North,236,7774,353.36,8480,-8.3
+weekday,13,3,Manhattan,Midtown Center,161,6392,290.55,5769,10.8
+weekday,13,4,Queens,LaGuardia Airport,138,5303,241.05,4225,25.5
+weekday,13,5,Manhattan,Upper West Side South,239,4434,201.55,4492,-1.3
+weekday,14,1,Manhattan,Upper East Side South,237,10377,471.68,8866,17.0
+weekday,14,2,Manhattan,Upper East Side North,236,8885,403.86,7774,14.3
+weekday,14,3,Queens,LaGuardia Airport,138,8030,365.0,5303,51.4
+weekday,14,4,Manhattan,Midtown Center,161,7445,338.41,6392,16.5
+weekday,14,5,Queens,JFK Airport,132,7123,323.77,3874,83.9
+weekday,15,1,Manhattan,Upper East Side North,236,11002,500.09,8885,23.8
+weekday,15,2,Manhattan,Upper East Side South,237,10542,479.18,10377,1.6
+weekday,15,3,Manhattan,Midtown Center,161,8227,373.95,7445,10.5
+weekday,15,4,Queens,JFK Airport,132,8045,365.68,7123,12.9
+weekday,15,5,Queens,LaGuardia Airport,138,6724,305.64,8030,-16.3
+weekday,16,1,Manhattan,Upper East Side South,237,10091,458.68,10542,-4.3
+weekday,16,2,Manhattan,Upper East Side North,236,9152,416.0,11002,-16.8
+weekday,16,3,Manhattan,Midtown Center,161,8615,391.59,8227,4.7
+weekday,16,4,Queens,JFK Airport,132,8118,369.0,8045,0.9
+weekday,16,5,Queens,LaGuardia Airport,138,6199,281.77,6724,-7.8
+weekday,17,1,Manhattan,Upper East Side South,237,11068,503.09,10091,9.7
+weekday,17,2,Manhattan,Midtown Center,161,10267,466.68,8615,19.2
+weekday,17,3,Manhattan,Upper East Side North,236,10123,460.14,9152,10.6
+weekday,17,4,Manhattan,Midtown East,162,7745,352.05,5817,33.1
+weekday,17,5,Queens,JFK Airport,132,7470,339.55,8118,-8.0
+weekday,18,1,Manhattan,Upper East Side South,237,11141,506.41,11068,0.7
+weekday,18,2,Manhattan,Midtown Center,161,10914,496.09,10267,6.3
+weekday,18,3,Manhattan,Upper East Side North,236,9913,450.59,10123,-2.1
+weekday,18,4,Manhattan,Midtown East,162,8576,389.82,7745,10.7
+weekday,18,5,Manhattan,Midtown North,163,6591,299.59,5935,11.1
+weekday,19,1,Manhattan,Midtown Center,161,10675,485.23,10914,-2.2
+weekday,19,2,Manhattan,Upper East Side South,237,9742,442.82,11141,-12.6
+weekday,19,3,Manhattan,Midtown East,162,7279,330.86,8576,-15.1
+weekday,19,4,Manhattan,Upper East Side North,236,7172,326.0,9913,-27.7
+weekday,19,5,Queens,JFK Airport,132,7085,322.05,5860,20.9
+weekday,20,1,Manhattan,Midtown Center,161,12701,577.32,10675,19.0
+weekday,20,2,Manhattan,Upper East Side South,237,9140,415.45,9742,-6.2
+weekday,20,3,Manhattan,Midtown East,162,7689,349.5,7279,5.6
+weekday,20,4,Queens,JFK Airport,132,7588,344.91,7085,7.1
+weekday,20,5,Manhattan,Union Sq,234,6778,308.09,6235,8.7
+weekday,21,1,Manhattan,Midtown Center,161,11879,539.95,12701,-6.5
+weekday,21,2,Manhattan,Upper East Side South,237,9756,443.45,9140,6.7
+weekday,21,3,Manhattan,Lincoln Square East,142,8696,395.27,5671,53.3
+weekday,21,4,Manhattan,Times Sq/Theatre District,230,8453,384.23,6627,27.6
+weekday,21,5,Manhattan,Midtown East,162,7555,343.41,7689,-1.7
+weekday,22,1,Manhattan,Midtown Center,161,9671,439.59,11879,-18.6
+weekday,22,2,Manhattan,Lincoln Square East,142,9351,425.05,8696,7.5
+weekday,22,3,Manhattan,Upper East Side South,237,7436,338.0,9756,-23.8
+weekday,22,4,Manhattan,Times Sq/Theatre District,230,7279,330.86,8453,-13.9
+weekday,22,5,Manhattan,East Village,79,6986,317.55,5917,18.1
+weekday,23,1,Manhattan,East Village,79,6634,301.55,6986,-5.0
+weekday,23,2,Queens,JFK Airport,132,6502,295.55,6576,-1.1
+weekday,23,3,Manhattan,West Village,249,6082,276.45,5816,4.6
+weekday,23,4,Manhattan,Midtown Center,161,5594,254.27,9671,-42.2
+weekday,23,5,Manhattan,Lincoln Square East,142,5523,251.05,9351,-40.9
+weekend,0,1,Manhattan,East Village,79,6514,723.78,,
+weekend,0,2,Manhattan,West Village,249,4371,485.67,,
+weekend,0,3,Manhattan,Lower East Side,148,3513,390.33,,
+weekend,0,4,Manhattan,Greenwich Village South,114,2949,327.67,,
+weekend,0,5,Manhattan,Clinton East,48,2560,284.44,,
+weekend,1,1,Manhattan,East Village,79,7102,789.11,6514,9.0
+weekend,1,2,Manhattan,West Village,249,4056,450.67,4371,-7.2
+weekend,1,3,Manhattan,Lower East Side,148,3876,430.67,3513,10.3
+weekend,1,4,Manhattan,Greenwich Village South,114,3073,341.44,2949,4.2
+weekend,1,5,Manhattan,Clinton East,48,1887,209.67,2560,-26.3
+weekend,2,1,Manhattan,East Village,79,5851,650.11,7102,-17.6
+weekend,2,2,Manhattan,Lower East Side,148,3393,377.0,3876,-12.5
+weekend,2,3,Manhattan,West Village,249,3244,360.44,4056,-20.0
+weekend,2,4,Manhattan,Greenwich Village South,114,2534,281.56,3073,-17.5
+weekend,2,5,Manhattan,Little Italy/NoLiTa,144,1581,175.67,1697,-6.8
+weekend,3,1,Manhattan,East Village,79,3999,444.33,5851,-31.7
+weekend,3,2,Manhattan,Lower East Side,148,2692,299.11,3393,-20.7
+weekend,3,3,Manhattan,West Village,249,1940,215.56,3244,-40.2
+weekend,3,4,Manhattan,Greenwich Village South,114,1519,168.78,2534,-40.1
+weekend,3,5,Manhattan,Little Italy/NoLiTa,144,1275,141.67,1581,-19.4
+weekend,4,1,Manhattan,East Village,79,1799,199.89,3999,-55.0
+weekend,4,2,Manhattan,Lower East Side,148,1571,174.56,2692,-41.6
+weekend,4,3,Manhattan,Clinton East,48,878,97.56,1095,-19.8
+weekend,4,4,Manhattan,West Village,249,794,88.22,1940,-59.1
+weekend,4,5,Manhattan,Little Italy/NoLiTa,144,780,86.67,1275,-38.8
+weekend,5,1,Queens,JFK Airport,132,613,68.11,83,638.6
+weekend,5,2,Manhattan,East Village,79,473,52.56,1799,-73.7
+weekend,5,3,Manhattan,Lower East Side,148,426,47.33,1571,-72.9
+weekend,5,4,Manhattan,Clinton East,48,397,44.11,878,-54.8
+weekend,5,5,Brooklyn,Bushwick South,37,312,34.67,437,-28.6
+weekend,6,1,Queens,JFK Airport,132,1006,111.78,613,64.1
+weekend,6,2,Manhattan,Clinton East,48,405,45.0,397,2.0
+weekend,6,3,Manhattan,Penn Station/Madison Sq West,186,390,43.33,246,58.5
+weekend,6,4,Manhattan,Yorkville West,263,387,43.0,192,101.6
+weekend,6,5,Manhattan,East Village,79,356,39.56,473,-24.7
+weekend,7,1,Queens,JFK Airport,132,1119,124.33,1006,11.2
+weekend,7,2,Manhattan,Yorkville West,263,576,64.0,387,48.8
+weekend,7,3,Manhattan,Upper West Side North,238,549,61.0,279,96.8
+weekend,7,4,Manhattan,Lenox Hill East,140,518,57.56,257,101.6
+weekend,7,5,Manhattan,Upper West Side South,239,512,56.89,283,80.9
+weekend,8,1,Manhattan,Upper East Side North,236,1044,116.0,504,107.1
+weekend,8,2,Manhattan,Upper West Side South,239,909,101.0,512,77.5
+weekend,8,3,Manhattan,Upper West Side North,238,875,97.22,549,59.4
+weekend,8,4,Manhattan,Upper East Side South,237,870,96.67,380,128.9
+weekend,8,5,Queens,JFK Airport,132,832,92.44,1119,-25.6
+weekend,9,1,Manhattan,Upper East Side North,236,1798,199.78,1044,72.2
+weekend,9,2,Manhattan,Upper East Side South,237,1508,167.56,870,73.3
+weekend,9,3,Manhattan,Upper West Side South,239,1386,154.0,909,52.5
+weekend,9,4,Manhattan,Upper West Side North,238,1287,143.0,875,47.1
+weekend,9,5,Manhattan,Lenox Hill West,141,1283,142.56,802,60.0
+weekend,10,1,Manhattan,Upper East Side North,236,2302,255.78,1798,28.0
+weekend,10,2,Manhattan,Upper East Side South,237,2178,242.0,1508,44.4
+weekend,10,3,Manhattan,Upper West Side South,239,1692,188.0,1386,22.1
+weekend,10,4,Manhattan,Lincoln Square East,142,1563,173.67,1227,27.4
+weekend,10,5,Manhattan,Lenox Hill West,141,1523,169.22,1283,18.7
+weekend,11,1,Manhattan,Upper East Side North,236,2693,299.22,2302,17.0
+weekend,11,2,Manhattan,Upper East Side South,237,2611,290.11,2178,19.9
+weekend,11,3,Manhattan,Penn Station/Madison Sq West,186,1941,215.67,1470,32.0
+weekend,11,4,Manhattan,Lincoln Square East,142,1923,213.67,1563,23.0
+weekend,11,5,Manhattan,Upper West Side South,239,1912,212.44,1692,13.0
+weekend,12,1,Manhattan,Upper East Side South,237,3187,354.11,2611,22.1
+weekend,12,2,Manhattan,Upper East Side North,236,3130,347.78,2693,16.2
+weekend,12,3,Manhattan,Upper West Side South,239,2150,238.89,1912,12.4
+weekend,12,4,Manhattan,Lincoln Square East,142,2117,235.22,1923,10.1
+weekend,12,5,Manhattan,Penn Station/Madison Sq West,186,2040,226.67,1941,5.1
+weekend,13,1,Manhattan,Upper East Side South,237,3342,371.33,3187,4.9
+weekend,13,2,Manhattan,Upper East Side North,236,3072,341.33,3130,-1.9
+weekend,13,3,Manhattan,Upper West Side South,239,2286,254.0,2150,6.3
+weekend,13,4,Manhattan,Lincoln Square East,142,2190,243.33,2117,3.4
+weekend,13,5,Manhattan,Penn Station/Madison Sq West,186,1962,218.0,2040,-3.8
+weekend,14,1,Manhattan,Upper East Side South,237,3448,383.11,3342,3.2
+weekend,14,2,Manhattan,Upper East Side North,236,2980,331.11,3072,-3.0
+weekend,14,3,Queens,JFK Airport,132,2903,322.56,1629,78.2
+weekend,14,4,Queens,LaGuardia Airport,138,2262,251.33,1647,37.3
+weekend,14,5,Manhattan,Lincoln Square East,142,2199,244.33,2190,0.4
+weekend,15,1,Manhattan,Upper East Side South,237,3676,408.44,3448,6.6
+weekend,15,2,Queens,JFK Airport,132,3379,375.44,2903,16.4
+weekend,15,3,Manhattan,Upper East Side North,236,3175,352.78,2980,6.5
+weekend,15,4,Manhattan,Upper West Side South,239,2297,255.22,2162,6.2
+weekend,15,5,Manhattan,Lincoln Square East,142,2280,253.33,2199,3.7
+weekend,16,1,Manhattan,Upper East Side South,237,3566,396.22,3676,-3.0
+weekend,16,2,Manhattan,Upper East Side North,236,3358,373.11,3175,5.8
+weekend,16,3,Queens,JFK Airport,132,3148,349.78,3379,-6.8
+weekend,16,4,Manhattan,Lincoln Square East,142,2893,321.44,2280,26.9
+weekend,16,5,Manhattan,Midtown Center,161,2546,282.89,2118,20.2
+weekend,17,1,Manhattan,Upper East Side South,237,3719,413.22,3566,4.3
+weekend,17,2,Manhattan,Upper East Side North,236,3473,385.89,3358,3.4
+weekend,17,3,Queens,JFK Airport,132,3076,341.78,3148,-2.3
+weekend,17,4,Manhattan,Lincoln Square East,142,2840,315.56,2893,-1.8
+weekend,17,5,Manhattan,Midtown Center,161,2647,294.11,2546,4.0
+weekend,18,1,Manhattan,Upper East Side South,237,3453,383.67,3719,-7.2
+weekend,18,2,Manhattan,Upper East Side North,236,3249,361.0,3473,-6.4
+weekend,18,3,Manhattan,Lincoln Square East,142,2921,324.56,2840,2.9
+weekend,18,4,Manhattan,Midtown Center,161,2593,288.11,2647,-2.0
+weekend,18,5,Queens,JFK Airport,132,2521,280.11,3076,-18.0
+weekend,19,1,Queens,JFK Airport,132,3029,336.56,2521,20.2
+weekend,19,2,Manhattan,Upper East Side South,237,2890,321.11,3453,-16.3
+weekend,19,3,Manhattan,Upper East Side North,236,2556,284.0,3249,-21.3
+weekend,19,4,Manhattan,Lincoln Square East,142,2529,281.0,2921,-13.4
+weekend,19,5,Manhattan,East Village,79,2490,276.67,2326,7.1
+weekend,20,1,Queens,JFK Airport,132,3219,357.67,3029,6.3
+weekend,20,2,Manhattan,East Village,79,2649,294.33,2490,6.4
+weekend,20,3,Manhattan,Upper East Side South,237,2226,247.33,2890,-23.0
+weekend,20,4,Manhattan,Upper East Side North,236,2183,242.56,2556,-14.6
+weekend,20,5,Manhattan,Penn Station/Madison Sq West,186,2126,236.22,2380,-10.7
+weekend,21,1,Queens,JFK Airport,132,3087,343.0,3219,-4.1
+weekend,21,2,Manhattan,East Village,79,2828,314.22,2649,6.8
+weekend,21,3,Manhattan,Lincoln Square East,142,2769,307.67,2086,32.7
+weekend,21,4,Manhattan,West Village,249,2236,248.44,1938,15.4
+weekend,21,5,Manhattan,Upper East Side South,237,2178,242.0,2226,-2.2
+weekend,22,1,Manhattan,East Village,79,3225,358.33,2828,14.0
+weekend,22,2,Queens,JFK Airport,132,2634,292.67,3087,-14.7
+weekend,22,3,Manhattan,Lincoln Square East,142,2449,272.11,2769,-11.6
+weekend,22,4,Manhattan,West Village,249,2325,258.33,2236,4.0
+weekend,22,5,Manhattan,Times Sq/Theatre District,230,2278,253.11,1961,16.2
+weekend,23,1,Manhattan,East Village,79,3519,391.0,3225,9.1
+weekend,23,2,Queens,JFK Airport,132,2703,300.33,2634,2.6
+weekend,23,3,Manhattan,West Village,249,2319,257.67,2325,-0.3
+weekend,23,4,Manhattan,Lincoln Square East,142,2150,238.89,2449,-12.2
+weekend,23,5,Manhattan,Clinton East,48,1798,199.78,2206,-18.5

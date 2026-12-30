@@ -1,0 +1,16 @@
+sort_order,rule,description,rows_flagged,pct_of_raw_rows,action
+1,raw_rows,Total rows in the raw file,4366094,100.0,info
+2,null_key_columns,Null pickup/dropoff time or zone id,0,0.0,dropped
+3,pickup_outside_month,Pickup timestamp outside the chosen month,35,0.001,dropped
+4,nonpositive_duration,Dropoff at or before pickup,53808,1.232,dropped
+5,duration_over_24h,Trip longer than 24 hours,35,0.001,dropped
+6,zero_distance,trip_distance is zero or negative,153865,3.524,dropped
+7,distance_over_100mi,trip_distance above 100 miles,173,0.004,dropped
+8,nonpositive_fare,fare_amount is zero or negative,18260,0.418,dropped
+9,nonpositive_total,total_amount is zero or negative,16902,0.387,dropped
+10,speed_over_80mph,Implied average speed above 80 mph,1410,0.032,dropped
+11,unknown_pickup_zone,Pickup zone is 264/265 (unknown) or not in lookup,6410,0.147,dropped
+12,null_passenger_count,passenger_count is null,1324730,30.341,kept (not used in analysis)
+13,passenger_count_out_of_range,passenger_count is 0 or above 6,12161,0.279,kept (not used in analysis)
+14,exact_duplicate_rows,Rows identical to another row in every column,0,0.0,dropped
+15,rows_failing_any_hard_rule,Rows failing at least one dropped rule (before deduplication),228329,5.23,dropped
